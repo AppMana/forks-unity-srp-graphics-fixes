@@ -42,6 +42,15 @@ namespace UnityEngine.Rendering.HighDefinition
             s_AllInstances.CopyTo(reflectionDatas, 0);
             return reflectionDatas;
         }
+
+        internal static void PrepareCullingForAllInstances()
+        {
+            foreach (var reflectionData in s_AllInstances)
+            {
+                if (reflectionData != null && reflectionData.isActiveAndEnabled)
+                    reflectionData.PrepareCulling();
+            }
+        }
     }
 
     /// <summary>

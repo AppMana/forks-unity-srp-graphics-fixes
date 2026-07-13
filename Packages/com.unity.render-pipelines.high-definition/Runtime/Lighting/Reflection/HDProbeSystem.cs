@@ -77,7 +77,12 @@ namespace UnityEngine.Rendering.HighDefinition
         }
 
         public static HDProbeCullState PrepareCull(Camera camera)
-            => s_Instance.PrepareCull(camera);
+        {
+            // Keep legacy cube-probe culling volumes synchronized with moving HDRP probes
+            // immediately before ScriptableRenderContext.Cull consumes them.
+            HDAdditionalReflectionData.PrepareCullingForAllInstances();
+            return s_Instance.PrepareCull(camera);
+        }
 
         public static void QueryCullResults(HDProbeCullState state, ref HDProbeCullingResults results)
             => s_Instance.QueryCullResults(state, ref results);

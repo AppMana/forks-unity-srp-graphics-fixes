@@ -3215,6 +3215,9 @@ namespace UnityEngine.Rendering.HighDefinition
                     DecalSystem.instance.BeginCull(decalCullRequest);
                 }
 
+                // Synchronize moving cube probes before the legacy culling system consumes them.
+                HDAdditionalReflectionData.PrepareCullingForAllInstances();
+
                 // TODO: use a parameter to select probe types to cull depending on what is enabled in framesettings
                 var hdProbeCullState = new HDProbeCullState();
                 if (hdCamera.frameSettings.IsEnabled(FrameSettingsField.PlanarProbe))

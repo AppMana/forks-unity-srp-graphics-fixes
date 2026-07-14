@@ -82,6 +82,9 @@ namespace UnityEngine.Rendering.HighDefinition
         public static void QueryCullResults(HDProbeCullState state, ref HDProbeCullingResults results)
             => s_Instance.QueryCullResults(state, ref results);
 
+        internal static void OverrideCullResultsWithAllActiveProbes(ref HDProbeCullingResults results)
+            => s_Instance.OverrideCullResultsWithAllActiveProbes(ref results);
+
         public static Texture CreateRenderTargetForMode(HDProbe probe, ProbeSettings.Mode targetMode)
         {
             Texture target = null;
@@ -151,6 +154,7 @@ namespace UnityEngine.Rendering.HighDefinition
 
     class HDProbeSystemInternal : IDisposable
     {
+        HashSet<HDProbe> m_ActiveProbes = new HashSet<HDProbe>();
         HashSet<HDProbe> m_BakedProbes = new HashSet<HDProbe>();
         HashSet<HDProbe> m_RealtimeViewDependentProbes = new HashSet<HDProbe>();
         HashSet<HDProbe> m_RealtimeViewIndependentProbes = new HashSet<HDProbe>();
@@ -180,6 +184,8 @@ namespace UnityEngine.Rendering.HighDefinition
 
         internal void RegisterProbe(HDProbe probe)
         {
+            m_ActiveProbes.Add(probe);
+
             var settings = probe.settings;
             switch (settings.mode)
             {
@@ -225,6 +231,7 @@ namespace UnityEngine.Rendering.HighDefinition
 
         internal void UnregisterProbe(HDProbe probe)
         {
+            m_ActiveProbes.Remove(probe);
             m_BakedProbes.Remove(probe);
             m_RealtimeViewDependentProbes.Remove(probe);
             m_RealtimeViewIndependentProbes.Remove(probe);
@@ -236,6 +243,14 @@ namespace UnityEngine.Rendering.HighDefinition
                 // So we mark it as dirty.
                 m_RebuildPlanarProbeArray = true;
             }
+        }
+
+        internal void OverrideCullResultsWithAllActiveProbes(ref HDProbeCullingResults results)
+        {
+            RemoveDestroyedProbes(m_ActiveProbes);
+            results.Reset();
+            foreach (var probe in m_ActiveProbes)
+                results.AddProbe(probe);
         }
 
         internal HDProbeCullState PrepareCull(Camera camera)

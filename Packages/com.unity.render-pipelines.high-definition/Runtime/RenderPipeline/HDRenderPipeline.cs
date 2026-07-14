@@ -1694,6 +1694,10 @@ namespace UnityEngine.Rendering.HighDefinition
 
             hdCamera.RequestDynamicResolution(cameraRequestedDynamicRes, DynamicResolutionHandler.instance);
 
+            // Some headless players return incomplete probe visibility from camera culling.
+            // Preserve the legacy HDRP behavior of making every active probe available to the render request.
+            HDProbeSystem.OverrideCullResultsWithAllActiveProbes(ref cullingResults.hdProbeCullingResults);
+
             // Add render request
             renderRequest = new RenderRequest
             {
